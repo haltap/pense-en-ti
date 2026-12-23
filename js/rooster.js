@@ -70,17 +70,31 @@ function paint(s, rows, x, y, flip, width = 24, offset = 0) {
   });
 }
 
+/** Hamaca entre dos postes. `part`: 'back' (antes del gallo) o 'front' (lo envuelve). */
+export function drawHammock(s, x, y, sway, part) {
+  const cx = x + sway;
+  if (part === 'back') {
+    [-21, 21].forEach((dx) => s.limb('wood', x + dx, y - 24, x + dx * 1.12, y, 1.4));
+    s.limb('cream', x - 21, y - 23, cx - 13, y - 9, 0.4);
+    s.limb('cream', x + 21, y - 23, cx + 13, y - 9, 0.4);
+    return;
+  }
+  s.part('terra', (p) => p.poly([[cx - 15, y - 10], [cx - 8, y - 7], [cx + 8, y - 7], [cx + 15, y - 10],
+    [cx + 10, y - 2], [cx - 10, y - 2]]));
+  for (let i = -8; i <= 8; i += 8) s.fill('mustard.3', cx + i - 1, y - 6, 2, 4);
+}
+
 /**
  * Dibuja al gallo apoyado en (x, y), centrado. Devuelve su zona tocable.
- * o: { flip, breath, blink, glance, shake }
+ * o: { flip, breath, blink, glance, shake, nod, sitting }
  */
 export function drawRooster(s, x, y, o = {}) {
   const left = Math.round(x - ROOSTER_SIZE.w / 2);
   const top = y - ROOSTER_SIZE.h + 1;
   const flip = Boolean(o.flip);
-  const down = o.breath ? 1 : 0;
+  const down = (o.breath ? 1 : 0) + (o.nod || 0);
 
-  paint(s, LEGS, left, y - 3, flip);
+  if (!o.sitting) paint(s, LEGS, left, y - 3, flip);
   // la cola se sacude un píxel sin mover el resto del cuerpo
   const body = BODY.map((row) => row.slice(0, 17) + '.'.repeat(row.length - 17));
   const tail = BODY.map((row) => '.'.repeat(17) + row.slice(17));

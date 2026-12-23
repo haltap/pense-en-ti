@@ -13,6 +13,7 @@
 
 import { firebaseConfig, isFirebaseConfigured } from './firebase-config.js';
 import { createFirestoreAdapter, loadFirebase } from './storage-firestore.js';
+import { SPECIAL_LABELS } from './config.js';
 
 const LOCAL_KEY = 'pense-en-ti:notes:v2';
 
@@ -47,6 +48,8 @@ export function cleanNote(raw) {
     pinStyle: PIN_STYLES.includes(raw.pinStyle) ? raw.pinStyle : PIN_STYLES[0],
     rotation: Math.max(-3, Math.min(3, Number(raw.rotation) || 0)),
     activity: text(raw.activity, 60),
+    // se deduce de la actividad: no hace falta guardar otro campo ni cambiar las reglas
+    isSpecialMoment: SPECIAL_LABELS.includes(raw.activity),
     reactions: { hearts: count(raw.reactions?.hearts), meToo: count(raw.reactions?.meToo) },
     replies: (Array.isArray(raw.replies) ? raw.replies : []).map(cleanReply).filter(Boolean)
       .slice(0, REPLIES_PER_NOTE).sort((a, b) => a.at - b.at),

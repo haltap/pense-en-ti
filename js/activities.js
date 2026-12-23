@@ -1,5 +1,5 @@
-// Las actividades del diorama (incluidas las batallas de aura) + la secreta:
-//   pose(t, anim, variant)  la postura del cuerpo (ver character.js)
+// Actividades base del diorama (las escenas con guion están en scenes.js):
+//   pose(t, anim)           la postura del cuerpo (ver character.js)
 //   back / surface / held   objetos detrás del cuerpo, entre cuerpo y brazos,
 //                           y delante de los brazos
 //   fx                      partículas, sin contorno
@@ -8,6 +8,7 @@
 // El suelo está en y ≈ 134.
 
 import { noise } from './pixel.js';
+import { SPECIAL_LABELS } from './config.js';
 import { drawHair, drawHead } from './character.js';
 import { shootingStar } from './scenery.js';
 
@@ -16,11 +17,11 @@ const INK = '#3a1f2b';
 
 /* ---------- partículas ---------- */
 export const HEART = ['.xx.xx.', 'xxxxxxx', 'xxxxxxx', '.xxxxx.', '..xxx..', '...x...'];
-const NOTE = ['...xxxx', '...x..x', '...x..x', '...x..x', 'xxxx.xx', 'xxxx.xx'];
-const ZED = ['xxxxx', '...x.', '..x..', '.x...', 'xxxxx'];
+export const NOTE = ['...xxxx', '...x..x', '...x..x', '...x..x', 'xxxx.xx', 'xxxx.xx'];
+export const ZED = ['xxxxx', '...x.', '..x..', '.x...', 'xxxxx'];
 export const SPARK = ['..x..', '..x..', 'xx.xx', '..x..', '..x..'];
 
-function rising(g, t, { x, y, rows, colors, count = 3, height = 42, spread = 5 }) {
+export function rising(g, t, { x, y, rows, colors, count = 3, height = 42, spread = 5 }) {
   for (let i = 0; i < count; i++) {
     const p = (t + (i * height) / count) % height;
     g.map(x + Math.round(Math.sin((t + i * 9) / 5) * spread) + i * 2, y - Math.floor(p), rows, { x: colors[i % colors.length] });
@@ -38,12 +39,12 @@ function steam(g, x, y, t, count = 2) {
 }
 
 /* ---------- muebles y objetos ---------- */
-function cushion(s, x, y, mat = 'terra', rx = 22) {
+export function cushion(s, x, y, mat = 'terra', rx = 22) {
   s.oval(mat, x, y - 3, rx, 5);
   s.fill(`${mat}.3`, x - rx + 6, y - 6, rx, 1);
 }
 
-function table(s, x = 80, top = 119, half = 36) {
+export function table(s, x = 80, top = 119, half = 36) {
   s.box('wood', x - half + 5, top + 4, 5, 134 - top, 1, { tone: 1 });
   s.box('wood', x + half - 9, top + 4, 5, 134 - top, 1, { tone: 1 });
   s.box('wood', x - half, top, half * 2, 7, 2);
@@ -64,7 +65,7 @@ function card(s, x, y, mat) {
 }
 
 /** Sentado sobre un cojín con las piernas cruzadas. lean inclina hacia delante. */
-function seated(x, lean = 0, extra = {}) {
+export function seated(x, lean = 0, extra = {}) {
   return {
     head: [x, 98 + lean], chest: [x, 111 + lean], hip: [x, 126],
     legs: [[[x - 13, 129], [x + 1, 130], 0], [[x + 13, 129], [x - 3, 131], 0]],
@@ -72,7 +73,7 @@ function seated(x, lean = 0, extra = {}) {
   };
 }
 
-function standing(x, extra = {}) {
+export function standing(x, extra = {}) {
   return {
     head: [x, 93], chest: [x, 107], hip: [x, 119],
     legs: [[[x - 4, 125], [x - 5, 131], -1], [[x + 4, 125], [x + 5, 131], 1]],
@@ -649,17 +650,17 @@ export const ACTIVITIES = [
 const AZUL = '96,196,255';
 const ROSA = '255,128,170';
 const ORO = '255,214,120';
-const rgba = (c, a) => `rgba(${c},${a})`;
+export const rgba = (c, a) => `rgba(${c},${a})`;
 
 /** Halo translúcido por capas; va detrás de la figura para no taparla. */
-function halo(g, x, y, rx, ry, color, strength = 1) {
+export function halo(g, x, y, rx, ry, color, strength = 1) {
   [[1, 0.1], [0.78, 0.12], [0.55, 0.14]].forEach(([k, a]) => {
     g.oval(x, y, Math.round(rx * k), Math.round(ry * k), rgba(color, +(a * strength).toFixed(3)));
   });
 }
 
 /** Aro punteado que gira. half: 'back' | 'front' | undefined. */
-function ring(g, t, x, y, rx, ry, color, { count = 22, alpha = 0.9, half, size = 2 } = {}) {
+export function ring(g, t, x, y, rx, ry, color, { count = 22, alpha = 0.9, half, size = 2 } = {}) {
   for (let i = 0; i < count; i++) {
     const a = (i / count) * Math.PI * 2 + t / 7;
     const front = Math.sin(a) > 0;
@@ -670,7 +671,7 @@ function ring(g, t, x, y, rx, ry, color, { count = 22, alpha = 0.9, half, size =
   }
 }
 
-function motes(g, t, x, y, spread, height, color, count = 8) {
+export function motes(g, t, x, y, spread, height, color, count = 8) {
   for (let i = 0; i < count; i++) {
     const p = (t + i * 9) % height;
     g.rect(x + Math.round((noise(i + 3) - 0.5) * spread), y - p, 1, 2, rgba(color, +(0.9 * (1 - p / height)).toFixed(2)));
@@ -780,12 +781,10 @@ function strokePoint(t) {
   return [74 + n, 117 + Math.round(Math.sin(n / 2))];
 }
 
-export const SECRET = {
-  id: 'secreta', setting: 'outdoor', rare: true, nightSky: true,
-  variants: ['deseo', 'carta'],
-  labels: { deseo: 'Pidiendo un deseo', carta: 'Escribiendo una carta secreta' },
+const shootingNight = (variant, label) => ({
+  id: variant, label, variant, setting: 'outdoor', special: true, nightSky: true,
   dog: { x: 126, y: 137, pose: 'sit', look: 'up' }, shadows: [[76, 134, 30]],
-  pose: (t, anim, variant) => (variant === 'carta'
+  pose: (t) => (variant === 'carta'
     ? seated(76, 2, {
       tilt: 2,
       arms: [[[58, 120], [66, 118]], [[95, 118], [83 + (Math.floor(t / 3) % 4), 115]]],
@@ -795,7 +794,7 @@ export const SECRET = {
       turn: 0.5, tilt: -1, eyes: t % 40 < 30 ? 'open' : 'closed',
       arms: [[[62, 120], [74, 112]], [[92, 120], [80, 112]]],
     })),
-  surface(s, t, anim, pose, variant) {
+  surface(s, t) {
     if (variant !== 'carta') return;
     s.box('wood', 56, 119, 42, 6, 2);                                          // tabla sobre las piernas
     s.box('cream', 62, 115, 28, 7, 1, { tone: 3 });
@@ -803,7 +802,7 @@ export const SECRET = {
     s.box('cream', 40, 122, 8, 13, 2);                                         // vela
     s.oval('mustard', 44, 117 + (t % 6 < 3 ? 0 : 1), 2, 3.4, { line: false, tone: 3 });
   },
-  held(s, t, anim, pose, variant) {
+  held(s, t, anim, pose) {
     if (variant !== 'carta') return;
     const [x, y] = pose.arms[1][1];
     s.limb('cream', x - 1, y + 2, x + 11, y - 14, 1, 2.4);                      // pluma
@@ -817,9 +816,15 @@ export const SECRET = {
       }
     }
   },
-};
+});
+
+// la estrella fugaz es una actividad más; sus notas quedan marcadas como «Momento raro»
+ACTIVITIES.push(
+  shootingNight('deseo', SPECIAL_LABELS[0]),
+  shootingNight('carta', SPECIAL_LABELS[1]),
+);
 
 /** Dibuja la capa de objetos pedida: 'back', 'surface' o 'held'. */
-export function drawActivityProps(activity, layer, s, t, anim, pose, variant) {
-  activity[layer]?.(s, t, anim, pose, variant);
+export function drawActivityProps(activity, layer, s, t, anim, pose) {
+  activity[layer]?.(s, t, anim, pose);
 }

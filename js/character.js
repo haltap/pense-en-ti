@@ -90,8 +90,10 @@ export function drawFace(s, pose, anim) {
       s.fill('#8c4f3c', x + 1, ey + 2);
     }
   });
-  s.fill('#e58a80', fx - 8, ey + 4, 2, 1);
-  if (turn <= 0.5) s.fill('#e58a80', fx + 6, ey + 4, 2, 1);
+  const blush = pose.blush ? 3 : 2;                              // rubor: un poco más si hay timidez
+  s.fill('#e58a80', fx - 8, ey + 4, blush, 1);
+  if (turn <= 0.5) s.fill('#e58a80', fx + 8 - blush, ey + 4, blush, 1);
+  if (pose.blush) s.fill('#eda597', fx - 7, ey + 5, 2, 1);
   const mx = turn > 0.5 ? fx + 5 : fx - 1;
   s.fill('#8a3440', mx, ey + 5, 2, 1);
 }

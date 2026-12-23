@@ -1,6 +1,6 @@
 // El perrito autista, con anatomía de cuadrúpedo. Mira hacia la izquierda.
-// Se mueve a su ritmo: respira despacio, mece la cola sin prisa y, cuando hay
-// lluvia o ruido, lleva protectores que le cubren las orejas y nunca la cara.
+// Se mueve a su ritmo: respira despacio, mece la cola sin prisa y, siempre
+// lleva sus protectores diminutos, sobre las orejas y nunca sobre la cara.
 //
 // pose: 'lie' (echado) | 'sit' (sentado) | 'curl' (acurrucado)
 
@@ -21,15 +21,16 @@ function paw(s, x0, y0, x1, y1, far) {
   s.fill('furCream.1', x1 - 2, y1 + 1);
 }
 
+/** Protectores auditivos diminutos: una diadema fina y dos almohadillas sobre las orejas. */
 function muffs(s, hx, hy) {
   s.part('dark', (p) => {
-    p.limb(hx - 8, hy - 3, hx - 5, hy - 9, 0.9);
-    p.limb(hx - 5, hy - 9, hx + 5, hy - 9, 0.9);
-    p.limb(hx + 5, hy - 9, hx + 8, hy - 3, 0.9);
+    p.limb(hx - 7, hy - 4, hx - 4, hy - 8, 0.6);
+    p.limb(hx - 4, hy - 8, hx + 4, hy - 8, 0.6);
+    p.limb(hx + 4, hy - 8, hx + 7, hy - 4, 0.6);
   });
-  [-9, 9].forEach((dx) => {
-    s.oval('red', hx + dx, hy - 1, 2.6, 3.8);
-    s.fill('red.3', hx + dx - 1, hy - 3, 1, 3);
+  [-8, 8].forEach((dx) => {
+    s.oval('red', hx + dx, hy - 2, 1.8, 2.6);
+    s.fill('red.3', hx + dx, hy - 3, 1, 2);
   });
 }
 

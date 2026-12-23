@@ -148,6 +148,11 @@ export function createBoard(list, { onReact, onRemove, onReply, getAuthor }) {
     bar.append(heart, meToo, remove);
 
     li.append(fix, headRow, msg);
+    if (note.isSpecialMoment) {
+      const badge = el('p', 'note-rare', 'Momento raro');
+      badge.insertAdjacentHTML('beforeend', sprite('star'));
+      li.append(badge);
+    }
     if (note.activity) li.append(el('p', 'note-doing', `Mientras: ${note.activity.toLowerCase()}`));
     const answers = replyArea(note);
     li.append(answers.box, bar);

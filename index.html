@@ -24,6 +24,7 @@
           <span aria-hidden="true">|</span>
           <span>Total: <b id="count-total">0</b></span>
         </p>
+        <p class="streak" id="streak" hidden></p>
       </div>
       <nav class="tools" aria-label="Ajustes">
         <button type="button" class="tool" id="btn-sound"></button>
@@ -66,6 +67,7 @@
       <section class="board" aria-labelledby="board-title">
         <div class="board-head">
           <h2 id="board-title">Tablero</h2>
+          <button type="button" class="chip" id="btn-special" aria-pressed="false"><span id="special-icon"></span> Solo momentos raros</button>
           <label class="filter">
             <span>Día</span>
             <select id="day-filter"></select>
@@ -73,7 +75,7 @@
         </div>
         <ul class="notes" id="notes"></ul>
         <div class="empty" id="empty">
-          <p>El corcho está esperando su primera nota.</p>
+          <p id="empty-text">El corcho está esperando su primera nota.</p>
           <p class="small">Toca «Pensé en ti» y aparecerá aquí.</p>
         </div>
       </section>

@@ -1,9 +1,9 @@
 // Punto de entrada: conecta la interfaz con el diorama, el tablero y los datos.
 
-import { CONFIG } from './config.js';
+import { CONFIG, SPECIAL_LABELS } from './config.js';
 import { sprite, STICKERS } from './sprites.js';
 import { createDiorama } from './renderer.js';
-import { ACTIVITIES, SECRET } from './activities.js';
+import { ALL_ACTIVITIES } from './scenes.js';
 import { createBoard, dayKey, formatTime, formatDay } from './board.js';
 import { createStorage, COLORS, PIN_STYLES, REPLY_MAX, AUTHOR_MAX, boardKey } from './storage.js';
 import { play, isMuted, toggleMute } from './audio.js';
@@ -174,53 +174,33 @@ function tick() {
   $('clock').dateTime = now.toISOString();
   applyTheme();
   applyWeather();
-  maybeMidnight(now);
   paintCounters(); // «Hoy» cambia al pasar la medianoche
 }
 
 /* ---------- actividades ---------- */
-let current = { id: '', label: '' };
+let current = { id: '', label: '', special: false };
 let activityTimer;
-let midnightShown = false;
 
-const nearMidnight = (d) => {
-  const m = d.getHours() * 60 + d.getMinutes();
-  return m >= 23 * 60 + 30 || m <= 30;
-};
-
-function show(id, variant) {
-  const label = diorama.setActivity(id, variant);
-  current = { id, label };
+function show(id) {
+  const label = diorama.setActivity(id);
+  const special = Boolean(ALL_ACTIVITIES.find((a) => a.id === id)?.special);
+  current = { id, label, special };
   $('activity-name').textContent = label;
-  $('rare-badge').hidden = id !== SECRET.id;
+  $('rare-badge').hidden = !special;
   placeDog();
   $('dog-says').textContent = '';
-  if (id === SECRET.id) play('secret');
+  if (special) play('secret');
   schedule();
 }
 
-const showSecret = () => show(SECRET.id, pick(SECRET.variants));
-
 function nextActivity() {
-  if (current.id !== SECRET.id && Math.random() < CONFIG.secretChance) return showSecret();
-  const at = ACTIVITIES.findIndex((a) => a.id === current.id);
-  show(pick(ACTIVITIES.filter((_, i) => i !== at)).id);
-}
-
-/** Entre las 11:30 PM y las 12:30 AM aparece sola la actividad secreta. */
-function maybeMidnight(now) {
-  if (!nearMidnight(now)) midnightShown = false;
-  else if (!midnightShown) {
-    midnightShown = true;
-    showSecret();
-  }
+  show(pick(ALL_ACTIVITIES.filter((a) => a.id !== current.id)).id);
 }
 
 function schedule() {
   clearTimeout(activityTimer);
   activityTimer = setTimeout(() => {
     if (document.hidden || document.querySelector('dialog[open]')) schedule();
-    else if (nearMidnight(new Date()) && current.id !== SECRET.id) showSecret();
     else nextActivity();
   }, CONFIG.activityEveryMs);
 }
@@ -251,7 +231,7 @@ function dogContext() {
   const [phase, sky] = lastWeatherKey.split('-');
   if (current.id === 'ducha') return 'Está mirando las burbujas, muy concentrado';
   if (sky === 'lluvia') return 'Mira las gotas de lluvia con sus orejeras puestas';
-  if (current.id === 'telescopio' || current.id === SECRET.id || phase === 'noche') return 'Está en su rincón tranquilo mirando las estrellas';
+  if (current.id === 'telescopio' || current.special || phase === 'noche') return 'Está en su rincón tranquilo mirando las estrellas';
   if (current.id === 'videojuegos' || current.id === 'uno' || current.id === 'cocinar') return 'Con sus orejeras el ruido no le molesta';
   return null;
 }
@@ -288,6 +268,7 @@ $('btn-rooster').addEventListener('click', () => {
 /* ---------- tablero ---------- */
 let notes = [];
 let filter = 'all';
+let onlySpecial = false;
 let removingId = null;
 
 let storage = null;
@@ -330,6 +311,10 @@ function paintCounters() {
   const today = dayKey(Date.now());
   $('count-today').textContent = notes.filter((n) => dayKey(n.createdAt) === today).length;
   $('count-total').textContent = notes.length;
+  // racha: días distintos en los que quedó al menos una nota
+  const days = new Set(notes.map((n) => dayKey(n.createdAt))).size;
+  $('streak').hidden = !days;
+  $('streak').textContent = `Llevas ${days} ${days === 1 ? 'día' : 'días'} pensando en ti`;
 }
 
 function paintFilter() {
@@ -351,9 +336,13 @@ function paintBoard(entering) {
   paintCounters();
   const visible = notes
     .filter((n) => filter === 'all' || dayKey(n.createdAt) === filter)
+    .filter((n) => !onlySpecial || n.isSpecialMoment)
     .sort((a, b) => b.createdAt - a.createdAt);
   render(visible, entering);
   $('empty').hidden = visible.length > 0;
+  $('empty-text').textContent = onlySpecial && notes.length
+    ? 'Todavía no hay momentos raros con este filtro.'
+    : 'El corcho está esperando su primera nota.';
 }
 
 /* ---------- datos en vivo ---------- */
@@ -413,6 +402,14 @@ $('day-filter').addEventListener('change', (e) => {
   filter = e.target.value;
   paintBoard();
 });
+
+$('btn-special').addEventListener('click', () => {
+  onlySpecial = !onlySpecial;
+  $('btn-special').setAttribute('aria-pressed', String(onlySpecial));
+  play('blip');
+  paintBoard();
+});
+$('special-icon').innerHTML = sprite('star');
 
 $('btn-confirm-remove').addEventListener('click', () => {
   $('dlg-remove').close();
@@ -479,6 +476,7 @@ form.addEventListener('submit', (e) => {
   const backup = { draft, message: message.value, color: note.color, sticker: note.sticker };
   draft = null;
   filter = 'all';
+  if (onlySpecial && !SPECIAL_LABELS.includes(activity)) $('btn-special').click(); // que se vea la nota nueva
   $('dlg-note').close();
 
   note.id = storage.newId();
@@ -517,7 +515,7 @@ $('btn-export').addEventListener('click', () => {
 /* ---------- arranque ---------- */
 paintSound();
 applyTheme();
-show(pick(ACTIVITIES).id);
+show(pick(ALL_ACTIVITIES).id);
 tick();
 setInterval(tick, 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });

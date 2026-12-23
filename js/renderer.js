@@ -6,9 +6,10 @@ import { W, H, painter } from './pixel.js';
 import { createSprite, lightingFor } from './raster.js';
 import { room, roomLight, outdoor, bathroom } from './scenery.js';
 import { drawCharacterBase, drawArms, drawHand } from './character.js';
-import { ACTIVITIES, SECRET, HEART, SPARK, drawActivityProps } from './activities.js';
+import { HEART, SPARK, drawActivityProps } from './activities.js';
+import { ALL_ACTIVITIES } from './scenes.js';
 import { drawDog, blanket } from './dog.js';
-import { drawRooster } from './rooster.js';
+import { drawRooster, drawHammock } from './rooster.js';
 
 const FRAME_MS = 125; // 8 cuadros por segundo
 const PET_FRAMES = 22;
@@ -65,8 +66,7 @@ export function createDiorama(canvas) {
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   let weather = { phase: 'dia', sky: 'despejado' };
-  let activity = ACTIVITIES[0];
-  let variant = null;
+  let activity = ALL_ACTIVITIES[0];
   let t = 0;
   let petUntil = -1;
   let dogBox = { x: 0, y: 0, w: 0, h: 0 };
@@ -75,8 +75,8 @@ export function createDiorama(canvas) {
 
   function render() {
     main.ctx.clearRect(0, 0, W, H);
-    // el telescopio y el momento raro muestran el cielo nocturno despejado
-    const scene = activity.rare || (activity.nightSky && weather.phase === 'noche')
+    // el telescopio de noche y la estrella fugaz muestran el cielo nocturno despejado
+    const scene = activity.special || (activity.nightSky && weather.phase === 'noche')
       ? { phase: 'noche', sky: 'despejado' } : weather;
     const anim = animate(t);
     const dog = activity.dog;
@@ -85,7 +85,7 @@ export function createDiorama(canvas) {
     drawBackground(main, activity.setting, scene, t);
     blanket(main, dog.x, dog.y + 2);
     const bird = activity.rooster || ROOSTER_SPOT;
-    drawContactShadows(main, [...activity.shadows, [dog.x, dog.y, 18], [bird.x, bird.y, 10]]);
+    drawContactShadows(main, [...activity.shadows, [dog.x, dog.y, 18], [bird.x, bird.y, bird.hammock ? 20 : 10]]);
     activity.aura?.(main, t);
 
     const lighting = lightingFor(scene.phase, activity.setting !== 'outdoor', activity.glow?.(t));
@@ -94,32 +94,37 @@ export function createDiorama(canvas) {
       dogBox = drawDog(sprite, dog.x, dog.y, t, {
         pose: dog.pose || 'lie',
         look: dog.look || (scene.sky === 'lluvia' ? 'up' : 'left'),
-        muffs: scene.sky === 'lluvia' || Boolean(activity.noisy),
+        muffs: true,
         happy: petted,
         breath: anim.dogBreath,
         blink: anim.dogBlink,
       });
     };
 
-    const pose = activity.pose?.(t, anim, variant);
-    drawActivityProps(activity, 'back', sprite, t, anim, pose, variant);
+    const pose = activity.pose?.(t, anim);
+    drawActivityProps(activity, 'back', sprite, t, anim, pose);
     if (pose) drawCharacterBase(sprite, pose, anim);
     else activity.custom(sprite, t, anim);
-    drawActivityProps(activity, 'surface', sprite, t, anim, pose, variant);
+    drawActivityProps(activity, 'surface', sprite, t, anim, pose);
     if (pose) drawArms(sprite, pose, anim);
-    drawActivityProps(activity, 'held', sprite, t, anim, pose, variant);
-    roosterBox = drawRooster(sprite, bird.x, bird.y, {
+    drawActivityProps(activity, 'held', sprite, t, anim, pose);
+    const sway = bird.hammock ? [0, 0, 1, 1, 0, 0, -1, -1][Math.floor(t / 5) % 8] : 0;
+    if (bird.hammock) drawHammock(sprite, bird.x, bird.y, sway, 'back');
+    roosterBox = drawRooster(sprite, bird.x + sway, bird.hammock ? bird.y - 1 : bird.y, {
       flip: bird.x < 96,                       // mira hacia el personaje
       breath: anim.lag,
-      blink: anim.roosterBlink,
-      glance: t % 90 >= 72 && t % 90 < 82,
-      shake: (t % 56 >= 40 && t % 56 < 46 && t % 2 === 0) || (t < greetUntil && t % 4 < 2),
+      blink: bird.asleep ? t >= greetUntil : anim.roosterBlink,
+      glance: !bird.asleep && t % 90 >= 72 && t % 90 < 82,
+      shake: (!bird.asleep && t % 56 >= 40 && t % 56 < 46 && t % 2 === 0) || (t < greetUntil && t % 4 < 2),
+      sitting: bird.hammock,
+      ...activity.bird?.(t),
     });
+    if (bird.hammock) drawHammock(sprite, bird.x, bird.y, sway, 'front');
     paintDog();
     pose?.grip?.forEach((i) => drawHand(sprite, pose, i));
     sprite.flush(main.ctx, lighting);
 
-    activity.fx?.(main, t, anim, pose, variant);
+    activity.fx?.(main, t, anim, pose);
     if (t < greetUntil) {
       main.map(roosterBox.x - 2, roosterBox.y + 2, SPARK, { x: '#fbeaa8' });
       if (t % 4 < 2) main.map(roosterBox.x + roosterBox.w - 2, roosterBox.y - 3, SPARK, { x: '#fff2c4' });
@@ -157,13 +162,12 @@ export function createDiorama(canvas) {
       weather = next;
       render();
     },
-    setActivity(id, nextVariant = null) {
-      activity = id === SECRET.id ? SECRET : ACTIVITIES.find((a) => a.id === id) || ACTIVITIES[0];
-      variant = nextVariant;
-      t = reduced.matches ? 8 : 0;
+    setActivity(id) {
+      activity = ALL_ACTIVITIES.find((a) => a.id === id) || ALL_ACTIVITIES[0];
+      t = reduced.matches ? activity.still ?? 8 : 0;
       petUntil = -1;
       greetUntil = -1;
-      const label = activity.rare ? activity.labels[variant] : activity.label;
+      const { label } = activity;
       canvas.setAttribute('aria-label', `Personaje en pixel art con su perrito y su gallo: ${label.toLowerCase()}`);
       render();
       return label;
