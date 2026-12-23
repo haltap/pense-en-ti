@@ -174,7 +174,7 @@ const ROUTINE = {
 
 /* ---------- momentos tranquilos ---------- */
 const MIGAJERO = {
-  id: 'migajero', label: 'Esperando un poquito de cariño', setting: 'room',
+  id: 'migajero', label: 'Extrañándote', setting: 'room',
   dog: { x: 124, y: 137, pose: 'sit', look: 'left' }, rooster: { x: 40, y: 138 }, shadows: [[80, 134, 20]],
   // encogido dentro del suéter, con las manos juntas
   pose: () => standing(80, {
@@ -193,7 +193,7 @@ const MIGAJERO = {
 };
 
 const TIMIDO = {
-  id: 'timido', label: 'Diciendo «me gustas»', setting: 'room',
+  id: 'timido', label: 'Hablándote', setting: 'room',
   dog: { x: 150, y: 137, pose: 'sit', look: 'left' }, rooster: { x: 32, y: 138 }, shadows: [[80, 134, 20]],
   pose: (t) => {
     const lift = Math.min(3, Math.floor((t % 80) / 4));                        // sube el mechón poco a poco
@@ -217,7 +217,7 @@ const TIMIDO = {
 };
 
 const ESPERANDO = {
-  id: 'esperando', label: 'Esperando el mensaje', setting: 'room',
+  id: 'esperando', label: 'Esperando tu mensaje', setting: 'room',
   dog: { x: 160, y: 137, pose: 'curl' }, rooster: { x: 32, y: 136, hammock: true, asleep: true }, shadows: [[86, 134, 26]],
   glow: () => [178, 222, 255],
   pose: () => seated(86, 1, {
@@ -267,7 +267,7 @@ const TE_FRIO = {
 };
 
 const AUDIFONOS = {
-  id: 'audifonos', label: 'Compartiendo audífonos', setting: 'room',
+  id: 'audifonos', label: 'Escuchando música contigo', setting: 'room',
   dog: { x: 108, y: 135, pose: 'sit', look: 'front' }, rooster: { x: 30, y: 134, hammock: true }, shadows: [[86, 135, 40]],
   pose: (t) => seated(74, 0, {
     head: [74 + [0, 1, 1, 0, -1, -1][Math.floor(t / 6) % 6], 98], eyes: 'closed',

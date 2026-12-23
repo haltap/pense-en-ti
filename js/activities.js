@@ -136,7 +136,7 @@ export const ACTIVITIES = [
     },
   },
   {
-    id: 'uno', label: 'UNO con amigos', setting: 'room', noisy: true,
+    id: 'uno', label: 'Jugando UNO', setting: 'room', noisy: true,
     rooster: { x: 12, y: 141 },
     dog: { x: 170, y: 139 }, shadows: [[80, 134, 58]],
     pose: (t) => seated(80, 1, {
@@ -244,7 +244,7 @@ export const ACTIVITIES = [
     },
   },
   {
-    id: 'miku', label: 'Cosplay de Hatsune Miku', setting: 'room',
+    id: 'miku', label: 'Haciendo cosplay', setting: 'room',
     dog: { x: 162, y: 136 }, shadows: [[80, 134, 24]],
     pose: (t) => {
       const wave = t % 16 < 8 ? 0 : 2;
@@ -431,7 +431,7 @@ export const ACTIVITIES = [
     },
   },
   {
-    id: 'cafe', label: 'Tomando un café', setting: 'room',
+    id: 'cafe', label: 'Tomando cafecito', setting: 'room',
     dog: { x: 158, y: 136 }, shadows: [[80, 134, 28]],
     pose: (t) => {
       const sip = t % 48 > 34;
@@ -526,7 +526,7 @@ export const ACTIVITIES = [
     },
   },
   {
-    id: 'mimos', label: 'Mimando al perrito', setting: 'room',
+    id: 'mimos', label: 'Apapachando al perrito', setting: 'room',
     dog: { x: 116, y: 136, pose: 'sit', look: 'left' }, shadows: [[76, 134, 24]],
     // arrodillada a la altura del perrito, con el brazo hasta su cabeza
     pose: (t) => {
@@ -680,7 +680,7 @@ export function motes(g, t, x, y, spread, height, color, count = 8) {
 
 const AURA_SCENES = [
   {
-    id: 'aura-guardia', label: 'Concentrando energía', setting: 'outdoor',
+    id: 'aura-guardia', label: 'Juntando aura', setting: 'outdoor',
     dog: { x: 160, y: 137, pose: 'sit', look: 'left' }, rooster: { x: 30, y: 137 }, shadows: [[78, 134, 22]],
     pose: () => ({
       head: [78, 96], chest: [77, 109], hip: [76, 121], turn: 0.5, eyes: 'open', profile: true,
@@ -698,7 +698,7 @@ const AURA_SCENES = [
     },
   },
   {
-    id: 'aura-choque', label: 'Duelo de auras', setting: 'outdoor', noisy: true,
+    id: 'aura-choque', label: 'Peleando con auras', setting: 'outdoor', noisy: true,
     dog: { x: 171, y: 140, pose: 'lie' }, rooster: { x: 22, y: 138 }, shadows: [[60, 134, 22], [132, 134, 16]],
     pose: (t) => {
       const push = t % 24 < 8 ? 2 : 0;
@@ -759,7 +759,7 @@ const AURA_SCENES = [
     },
   },
   {
-    id: 'aura-victoria', label: 'Celebrando en calma', setting: 'outdoor',
+    id: 'aura-victoria', label: 'Celebrando', setting: 'outdoor',
     dog: { x: 156, y: 137, pose: 'sit', look: 'left' }, rooster: { x: 34, y: 137 }, shadows: [[80, 134, 20]],
     pose: () => standing(80, { eyes: 'closed' }),
     aura(g, t) {
