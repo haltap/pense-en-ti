@@ -201,6 +201,8 @@ h1 {
   pointer-events: none;
 }
 .dog-says:empty { display: none; }
+/* con la insignia de «Momento especial» a la vista, la frase baja para no chocar con ella */
+.screen:has(.rare-badge:not([hidden])) .dog-says { top: 48px; }
 .sync { margin: 8px 0 0; font: .62rem/1.5 var(--f-pixel); color: var(--ink-soft); }
 
 .rare-badge {
