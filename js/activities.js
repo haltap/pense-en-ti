@@ -431,7 +431,7 @@ export const ACTIVITIES = [
     },
   },
   {
-    id: 'cafe', label: 'Tomando algo caliente', setting: 'room',
+    id: 'cafe', label: 'Tomando un café', setting: 'room',
     dog: { x: 158, y: 136 }, shadows: [[80, 134, 28]],
     pose: (t) => {
       const sip = t % 48 > 34;
@@ -680,7 +680,7 @@ export function motes(g, t, x, y, spread, height, color, count = 8) {
 
 const AURA_SCENES = [
   {
-    id: 'aura-guardia', label: 'Batalla de aura: en guardia', setting: 'outdoor',
+    id: 'aura-guardia', label: 'Concentrando energía', setting: 'outdoor',
     dog: { x: 160, y: 137, pose: 'sit', look: 'left' }, rooster: { x: 30, y: 137 }, shadows: [[78, 134, 22]],
     pose: () => ({
       head: [78, 96], chest: [77, 109], hip: [76, 121], turn: 0.5, eyes: 'open', profile: true,
@@ -698,7 +698,7 @@ const AURA_SCENES = [
     },
   },
   {
-    id: 'aura-choque', label: 'Batalla de aura: choque de pulsos', setting: 'outdoor', noisy: true,
+    id: 'aura-choque', label: 'Duelo de auras', setting: 'outdoor', noisy: true,
     dog: { x: 171, y: 140, pose: 'lie' }, rooster: { x: 22, y: 138 }, shadows: [[60, 134, 22], [132, 134, 16]],
     pose: (t) => {
       const push = t % 24 < 8 ? 2 : 0;
@@ -739,7 +739,7 @@ const AURA_SCENES = [
     },
   },
   {
-    id: 'aura-canal', label: 'Batalla de aura: canalizando', setting: 'outdoor',
+    id: 'aura-canal', label: 'Meditando', setting: 'outdoor',
     dog: { x: 160, y: 137, pose: 'curl' }, rooster: { x: 40, y: 137 }, shadows: [[82, 134, 26]],
     pose: () => seated(82, 0, {
       eyes: 'closed',
@@ -759,7 +759,7 @@ const AURA_SCENES = [
     },
   },
   {
-    id: 'aura-victoria', label: 'Batalla de aura: victoria serena', setting: 'outdoor',
+    id: 'aura-victoria', label: 'Celebrando en calma', setting: 'outdoor',
     dog: { x: 156, y: 137, pose: 'sit', look: 'left' }, rooster: { x: 34, y: 137 }, shadows: [[80, 134, 20]],
     pose: () => standing(80, { eyes: 'closed' }),
     aura(g, t) {
@@ -818,7 +818,7 @@ const shootingNight = (variant, label) => ({
   },
 });
 
-// la estrella fugaz es una actividad más; sus notas quedan marcadas como «Momento raro»
+// la estrella fugaz es una actividad más; sus notas quedan marcadas como «Momento especial»
 ACTIVITIES.push(
   shootingNight('deseo', SPECIAL_LABELS[0]),
   shootingNight('carta', SPECIAL_LABELS[1]),

@@ -347,7 +347,7 @@ function paintBoard(entering) {
   render(visible, entering);
   $('empty').hidden = visible.length > 0;
   $('empty-text').textContent = onlySpecial && notes.length
-    ? 'Todavía no hay momentos raros con este filtro.'
+    ? 'Todavía no hay momentos especiales con este filtro.'
     : 'El corcho está esperando su primera nota.';
 }
 

@@ -66,7 +66,7 @@ Abre <http://localhost:5178> (con doble clic en `index.html` no funciona).
 
 - **Ventana:** el momento del día sigue tu hora. El clima es inventado salvo que actives «Usar el clima real», que pide tu ubicación, la redondea y consulta [Open-Meteo](https://open-meteo.com).
 - **Perrito:** tócalo. Usa orejeras cuando llueve o hay ruido.
-- **Momento raro:** la estrella fugaz y la carta salen en la rotación normal; las notas guardadas entonces se pueden filtrar.
+- **Momento especial:** la estrella fugaz y la carta salen en la rotación normal; las notas guardadas entonces se pueden filtrar.
 
 ## Estructura
 

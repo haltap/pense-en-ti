@@ -149,7 +149,7 @@ export function createBoard(list, { onReact, onRemove, onReply, getAuthor }) {
 
     li.append(fix, headRow, msg);
     if (note.isSpecialMoment) {
-      const badge = el('p', 'note-rare', 'Momento raro');
+      const badge = el('p', 'note-rare', 'Momento especial');
       badge.insertAdjacentHTML('beforeend', sprite('star'));
       li.append(badge);
     }

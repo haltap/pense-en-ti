@@ -105,7 +105,7 @@ function spinAt(t) {
 const auraPower = (f) => (f < MIRA ? 0 : f < VOLTERETA + 6 ? Math.min(1, (f - MIRA) / 8) : Math.max(0, 1 - (f - VOLTERETA - 6) / 12));
 
 const ROUTINE = {
-  id: 'aura-rutina', label: 'Batalla de aura: la rutina', setting: 'outdoor', still: 44,
+  id: 'aura-rutina', label: 'Farmeando aura', setting: 'outdoor', still: 44,
   dog: { x: 172, y: 140 }, rooster: { x: 24, y: 138 },
   // la sombra se encoge mientras está en el aire
   shadows: (t) => [[76, 134, spinAt(t) ? 11 : 20], [140, 134, 14]],
@@ -174,7 +174,7 @@ const ROUTINE = {
 
 /* ---------- momentos tranquilos ---------- */
 const MIGAJERO = {
-  id: 'migajero', label: 'Migajero', setting: 'room',
+  id: 'migajero', label: 'Esperando un poquito de cariño', setting: 'room',
   dog: { x: 124, y: 137, pose: 'sit', look: 'left' }, rooster: { x: 40, y: 138 }, shadows: [[80, 134, 20]],
   // encogido dentro del suéter, con las manos juntas
   pose: () => standing(80, {
@@ -193,7 +193,7 @@ const MIGAJERO = {
 };
 
 const TIMIDO = {
-  id: 'timido', label: 'Me gustas, sin cambiar la cara', setting: 'room',
+  id: 'timido', label: 'Diciendo «me gustas»', setting: 'room',
   dog: { x: 150, y: 137, pose: 'sit', look: 'left' }, rooster: { x: 32, y: 138 }, shadows: [[80, 134, 20]],
   pose: (t) => {
     const lift = Math.min(3, Math.floor((t % 80) / 4));                        // sube el mechón poco a poco
@@ -249,7 +249,7 @@ const ESPERANDO = {
 };
 
 const TE_FRIO = {
-  id: 'te-frio', label: 'Té frío por distraerse', setting: 'room',
+  id: 'te-frio', label: 'Pensando en ti', setting: 'room',
   dog: { x: 158, y: 136 }, rooster: { x: 24, y: 138 }, shadows: [[72, 134, 24], [112, 134, 18]],
   pose: () => seated(70, 1, {
     head: [70, 99], turn: -0.7,
