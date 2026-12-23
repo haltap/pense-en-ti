@@ -67,7 +67,6 @@ Abre <http://localhost:5178> (con doble clic en `index.html` no funciona).
 - **Ventana:** el momento del día sigue tu hora. El clima es inventado salvo que actives «Usar el clima real», que pide tu ubicación, la redondea y consulta [Open-Meteo](https://open-meteo.com).
 - **Perrito:** tócalo. Usa orejeras cuando llueve o hay ruido.
 - **Momento raro:** la estrella fugaz y la carta salen en la rotación normal; las notas guardadas entonces se pueden filtrar.
-- **Exportar:** el botón de descarga guarda las notas en `.json`.
 
 ## Estructura
 
@@ -85,7 +84,7 @@ js/
   character.js          el personaje
   dog.js                el perrito
   rooster.js            el gallo punk y su hamaca
-  scenes.js             escenas con guion (rutina de aura y momentos tranquilos)
+  scenes.js             escenas con guion (rutina de aura, momentos tranquilos y ponis)
   pixeltext.js          letra pixelada de la escena
   scenery.js            habitación, exterior, baño y cielo
   pixel.js · sprites.js · board.js · weather.js · audio.js · config.js

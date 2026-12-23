@@ -3,6 +3,7 @@
 
 import { ACTIVITIES, SPARK, seated, standing, cushion, table, halo, ring, motes, rising, rgba, NOTE, ZED } from './activities.js';
 import { drawText, bubble } from './pixeltext.js';
+import { SPECIAL_LABELS } from './config.js';
 
 const AZUL = '96,196,255';
 const INK = '#3a1f2b';
@@ -17,7 +18,13 @@ const BRAZOS = 50;
 const ANIME = 64;
 const GIRO = 78;
 const CHISPAS = 92;
-const CIERRE = 112;
+const MEWING = 108;
+const SIX7 = 128;
+const VOLTERETA = 148;
+const CIERRE = 168;
+// dentro de la voltereta: se agacha, gira y aterriza
+const SALTO = 4;
+const ATERRIZA = 14;
 
 const stance = (x, extra) => standing(x, {
   legs: [[[x - 6, 125], [x - 7, 131], -1], [[x + 6, 125], [x + 7, 131], 1]],
@@ -60,17 +67,56 @@ function routinePose(t) {
     return stance(76, { turn: -0.8, chest: [78, 107], arms: [[[68, 116], [69, 122]], [[88, 116], [90, 122]]] });
   }
   if (f < CHISPAS) return stance(76, { turn: 0.8, arms: [[[66, 116], [68, 120]], [[91, 112], [100, 108]]], grip: [1] });
-  return standing(76, { eyes: f < 100 ? 'closed' : 'open' });
+  if (f < MEWING) {                                                            // mewing: serio, dedo en la mandíbula
+    return stance(76, { turn: 0.8, arms: [[[65, 116], [66, 122]], [[91, 115], [87, 105]]], grip: [1] });
+  }
+  if (f < SIX7) {                                                              // «67»: las manos suben y bajan
+    const up = Math.floor(f / 3) % 2;
+    return stance(76, { arms: [[[63, 117], [60, up ? 109 : 116]], [[89, 117], [92, up ? 116 : 109]]], grip: [0, 1] });
+  }
+  if (f < VOLTERETA) {
+    const k = f - SIX7;
+    if (k >= SALTO && k < ATERRIZA) return TUCK;
+    return {                                                                   // impulso y aterrizaje
+      head: [74, 101], chest: [73, 112], hip: [71, 123], turn: 0.7, eyes: 'open', profile: true,
+      legs: [[[82, 125], [75, 131], 1], [[86, 126], [80, 131], 1]],
+      arms: [[[64, 119], [58, 123]], [[76, 121], [84, 123]]],
+    };
+  }
+  return standing(76, { eyes: f < VOLTERETA + 10 ? 'closed' : 'open' });
 }
 
-const auraPower = (f) => (f < MIRA ? 0 : f < CHISPAS ? Math.min(1, (f - MIRA) / 8) : Math.max(0, 1 - (f - CHISPAS) / 12));
+// cuerpo recogido: se gira entero en cuartos de vuelta, sin estirar nada
+const TUCK = {
+  head: [76, 101], chest: [75, 111], hip: [73, 120], turn: 0.7, eyes: 'closed', profile: true,
+  legs: [[[84, 113], [80, 123], 1], [[87, 117], [83, 126], 1]],
+  arms: [[[66, 119], [81, 117]], [[89, 117], [86, 120]]],
+};
+
+/** Giro y desplazamiento del salto en el cuadro t; null cuando tiene los pies en el suelo. */
+function spinAt(t) {
+  const k = (t % CIERRE) - SIX7 - SALTO;
+  if (k < 0 || k >= ATERRIZA - SALTO) return null;
+  const [angle, dx, dy] = [[0, 0, -8], [0, 0, -14], [-90, -2, -24], [-90, -3, -28], [-180, -5, -32],
+    [-180, -6, -32], [-270, -4, -28], [-270, -3, -22], [0, -1, -14], [0, 0, -6]][k];
+  return { angle, dx, dy, center: [76, 112] };
+}
+
+const auraPower = (f) => (f < MIRA ? 0 : f < VOLTERETA + 6 ? Math.min(1, (f - MIRA) / 8) : Math.max(0, 1 - (f - VOLTERETA - 6) / 12));
 
 const ROUTINE = {
   id: 'aura-rutina', label: 'Batalla de aura: la rutina', setting: 'outdoor', still: 44,
-  dog: { x: 172, y: 140 }, rooster: { x: 24, y: 138 }, shadows: [[76, 134, 20], [140, 134, 14]],
+  dog: { x: 172, y: 140 }, rooster: { x: 24, y: 138 },
+  // la sombra se encoge mientras está en el aire
+  shadows: (t) => [[76, 134, spinAt(t) ? 11 : 20], [140, 134, 14]],
+  flip: spinAt,
   bird: (t) => {
     const f = t % CIERRE;
-    return { nod: f >= 100 && f < 108 ? [1, 2, 2, 1, 0, 0, 0, 0][f - 100] : 0, glance: false };
+    const nod = (from) => (f >= from && f < from + 4 ? [1, 2, 2, 1][f - from] : 0);
+    return {
+      nod: nod(SIX7 + 8) || nod(VOLTERETA - 4) || nod(VOLTERETA + 8),
+      glance: f >= SIX7 + SALTO && f < SIX7 + ATERRIZA,                          // sigue el salto con la cabeza
+    };
   },
   pose: routinePose,
   aura(g, t) {
@@ -88,10 +134,15 @@ const ROUTINE = {
     }, { tone: 1, flat: true });
     s.fill('#f4d8ff', 135, 98, 2, 1);
   },
+  held(s, t) {
+    const f = t % CIERRE;
+    if (f >= CHISPAS && f < MEWING) s.limb('skin', 87, 104, 83, 102, 0.8);       // índice en la mandíbula
+  },
   fx(g, t) {
     const f = t % CIERRE;
     const power = auraPower(f);
-    if (f >= MIRA && f < CIERRE - 8) ring(g, t, 76, 133, 24, 5, AZUL, { half: 'front', alpha: power });
+    const round = Math.floor(t / CIERRE) % 2;
+    if (f >= MIRA && f < VOLTERETA + 12) ring(g, t, 76, 133, 24, 5, AZUL, { half: 'front', alpha: power });
     if (f >= ANIME - 10 && f < ANIME) g.map(77 + 1, 93, ['.x.', 'xxx', '.x.'], { x: '#f2fbff' }); // destello en el ojo
     if (f >= ANIME && f < CHISPAS) motes(g, t, 76, 126, 44, 46, AZUL, 10);
     if (f >= GIRO && f < CHISPAS) {
@@ -99,9 +150,24 @@ const ROUTINE = {
       g.rect(100 + p * 4, 108, 3, 1, rgba(AZUL, 0.95));
       g.rect(126 - p * 3, 110, 3, 1, 'rgba(214,160,255,.95)');
       if (p > 3) g.map(112, 107, SPARK, { x: '#fff2c4' });
-      const round = Math.floor(t / CIERRE) % 2;
       drawText(g, round ? '+1000 AURA' : '+500 AURA', 76, 66 - Math.floor((f - GIRO) / 2), '#ffe39a',
         { alpha: f < CHISPAS - 5 ? 1 : (CHISPAS - f) / 5 });
+    }
+    if (f >= CHISPAS && f < MEWING) {                                          // líneas de enfoque mínimas
+      [[88, 98], [89, 101], [88, 104]].forEach(([x, y], i) => { if ((f + i) % 4 < 3) g.rect(x, y, 3, 1, '#fff2c4'); });
+      drawText(g, '+AURA', 76, 66, '#ffe39a');
+    }
+    if (f >= MEWING && f < SIX7) {
+      drawText(g, '67', 176, 8, '#fff2c4');                                    // marcador en la esquina
+      if (f >= MEWING + 8) drawText(g, '-AURA', 76, 66, '#ffb8b0');
+    }
+    const landed = f - SIX7 - ATERRIZA;
+    if (landed >= 0 && landed < 12) {
+      if (landed < 4) {
+        g.map(56 - landed, 127, SPARK, { x: '#fff2c4' });
+        g.map(92 + landed, 127, SPARK, { x: '#fff2c4' });
+      }
+      drawText(g, '+AURA', 76, 66 - Math.floor(landed / 3), '#ffe39a', { alpha: landed < 8 ? 1 : (12 - landed) / 4 });
     }
   },
 };
@@ -231,4 +297,78 @@ const AUDIFONOS = {
   },
 };
 
-export const ALL_ACTIVITIES = [...ACTIVITIES, ROUTINE, MIGAJERO, TIMIDO, ESPERANDO, TE_FRIO, AUDIFONOS];
+/* ---------- la colección de ponis (figuras propias) ---------- */
+const PONY = [
+  '.....mm.......',
+  '...hhBmm......',
+  '..hBBBBmm.....',
+  '.hBkBBBmm.....',
+  '.hBBBBBmm.....',
+  '..hhBBBm......',
+  '....hBBBBBhMM.',
+  '....hBBBBBhMMm',
+  '....hBBBBBh.Mm',
+  '....hBh.hBh.mm',
+  '....hBh.hBh...',
+  '....ooo.ooo...',
+];
+// [cuerpo, contorno, crin, sombra de la crin] en pastel apagado
+const COATS = [
+  ['#e8b4bd', '#8a5468', '#9c7fb8', '#6f5890'],
+  ['#b9d3c4', '#557a6c', '#e8c87c', '#b9924e'],
+  ['#c9bede', '#665a86', '#e09a9a', '#a96672'],
+  ['#f0d9a8', '#8c6a48', '#8cb8c4', '#5d8894'],
+  ['#b6cfe4', '#52708c', '#e6a8c4', '#a86e90'],
+];
+
+function pony(s, x, y, i, flip = false) {
+  const [body, line, mane, shade] = COATS[i];
+  const palette = { B: body, h: line, o: line, k: INK, m: mane, M: shade };
+  PONY.forEach((row, j) => {
+    [...row].forEach((c, k) => { if (palette[c]) s.fill(palette[c], x + (flip ? 13 - k : k), y + j); });
+  });
+}
+
+const holding = (t) => Math.floor(t / 40) % COATS.length;                        // la figura que toca limpiar
+const brushAt = (t) => [[93, 106], [91, 109], [89, 112], [91, 109]][Math.floor(t / 2) % 4];
+const SHELF = [[102, 82], [120, 82], [138, 82], [108, 106], [132, 106]];
+
+const PONIS = {
+  id: 'ponis', label: SPECIAL_LABELS[2], setting: 'room', special: true,
+  dog: { x: 175, y: 140, pose: 'curl' }, rooster: { x: 26, y: 138 }, shadows: [[66, 134, 24], [126, 134, 28]],
+  pose: (t) => {
+    const [x, y] = brushAt(t);
+    return seated(64, 1, {
+      head: [65, 99], turn: 0.6, tilt: 1,
+      arms: [[[57, 121], [76, 117]], [[84, 119], [x + 4, y]]],
+      grip: [0, 1],
+    });
+  },
+  back(s) {                                                                    // estante de dos pisos
+    s.box('wood', 101, 93, 3, 42, 1, { tone: 1 });
+    s.box('wood', 151, 93, 3, 42, 1, { tone: 1 });
+    cushion(s, 64, 134, 'lavender', 22);
+  },
+  surface(s, t) {
+    s.box('wood', 99, 94, 56, 4, 1);
+    s.box('wood', 99, 118, 56, 4, 1);
+    SHELF.forEach(([x, y], i) => { if (i !== holding(t)) pony(s, x, y, i); });    // falta la que tiene en la mano
+  },
+  held(s, t) {
+    pony(s, 74, 105, holding(t), true);
+    const [x, y] = brushAt(t);
+    s.limb('wood', x + 4, y, x - 1, y, 1);                                       // cepillo suave
+    s.box('cream', x - 3, y - 2, 3, 5, 1, { tone: 3 });
+  },
+  fx(g, t) {
+    const [x, y] = brushAt(t);
+    for (let i = 0; i < 6; i++) {
+      const p = (t + i * 3) % 14;
+      const px = x - 2 + Math.round((i - 2.5) * p * 0.5);
+      g.rect(px, y - 3 - p, 1, 1, i % 2 ? '#fff6d6' : '#e8dcc0');
+    }
+    if (t % 40 < 6) g.map(84, 100, SPARK, { x: '#fff6d6' });
+  },
+};
+
+export const ALL_ACTIVITIES = [...ACTIVITIES, ROUTINE, MIGAJERO, TIMIDO, ESPERANDO, TE_FRIO, AUDIFONOS, PONIS];

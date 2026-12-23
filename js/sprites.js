@@ -77,10 +77,6 @@ const SPRITES = {
     '....kkkk....', '..kk....kk.k', '.k........kk', 'k........kkk', 'k...........',
     '...........k', 'kkk........k', 'kk........k.', 'k.kk....kk..', '....kkkk....',
   ],
-  export: [
-    '....kk....', '....kk....', '....kk....', '.kkkkkkkk.', '..kkkkkk..',
-    '...kkkk...', 'k...kk...k', 'kyyyyyyyyk', 'kyyyyyyyyk', 'kkkkkkkkkk',
-  ],
   next: [
     '............', '.kk...kk....', '.kyk..kyk...', '.kyyk.kyyk..', '.kyyykkyyyk.',
     '.kyyk.kyyk..', '.kyk..kyk...', '.kk...kk....', '............',

@@ -782,7 +782,7 @@ function strokePoint(t) {
 }
 
 const shootingNight = (variant, label) => ({
-  id: variant, label, variant, setting: 'outdoor', special: true, nightSky: true,
+  id: variant, label, variant, setting: 'outdoor', special: true, nightSky: true, forceNight: true,
   dog: { x: 126, y: 137, pose: 'sit', look: 'up' }, shadows: [[76, 134, 30]],
   pose: (t) => (variant === 'carta'
     ? seated(76, 2, {

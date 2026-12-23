@@ -231,7 +231,7 @@ function dogContext() {
   const [phase, sky] = lastWeatherKey.split('-');
   if (current.id === 'ducha') return 'Está mirando las burbujas, muy concentrado';
   if (sky === 'lluvia') return 'Mira las gotas de lluvia con sus orejeras puestas';
-  if (current.id === 'telescopio' || current.special || phase === 'noche') return 'Está en su rincón tranquilo mirando las estrellas';
+  if (current.id === 'telescopio' || current.id === 'deseo' || current.id === 'carta' || phase === 'noche') return 'Está en su rincón tranquilo mirando las estrellas';
   if (current.id === 'videojuegos' || current.id === 'uno' || current.id === 'cocinar') return 'Con sus orejeras el ruido no le molesta';
   return null;
 }
@@ -263,6 +263,12 @@ $('btn-rooster').addEventListener('click', () => {
   diorama.greetRooster();
   play('blip');
   say(pick(ROOSTER_SAYS));
+});
+
+// tocar la escena (fuera de las mascotas) da un pequeño rebote
+$('scene').addEventListener('click', () => {
+  diorama.tap();
+  play('blip');
 });
 
 /* ---------- tablero ---------- */
@@ -498,19 +504,6 @@ function restore(backup) {
   if (!$('dlg-note').open) $('dlg-note').showModal();
   toast('No se pudo guardar. Tu texto sigue aquí.');
 }
-
-/* ---------- exportar ---------- */
-$('btn-export').innerHTML = sprite('export');
-$('btn-export').addEventListener('click', () => {
-  if (!notes.length) return toast('Todavía no hay notas');
-  const url = URL.createObjectURL(new Blob([JSON.stringify(notes, null, 2)], { type: 'application/json' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `pense-en-ti-${dayKey(Date.now())}.json`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  toast(`Notas exportadas: ${notes.length}`);
-});
 
 /* ---------- arranque ---------- */
 paintSound();
