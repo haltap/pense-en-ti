@@ -1,0 +1,62 @@
+// Pégalas en Firebase Console → Firestore Database → Reglas → Publicar.
+// ANTES: cambia CAMBIA-ESTA-CLAVE por tu clave (la misma del ?key= del enlace).
+// Este texto vive en Firebase; no subas tu clave real al repositorio.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Solo existe el tablero de tu clave. Todo lo demás queda cerrado.
+    match /boards/{boardKey}/notes/{noteId} {
+
+      function isMine() {
+        return boardKey == 'CAMBIA-ESTA-CLAVE';
+      }
+
+      function validNote(d) {
+        return d.keys().hasOnly(['createdAt', 'timestampText', 'message', 'color',
+                 'sticker', 'pinStyle', 'rotation', 'activity', 'reactions'])
+          && d.createdAt == request.time
+          && d.message is string && d.message.size() <= 140
+          && d.timestampText is string && d.timestampText.size() <= 60
+          && d.activity is string && d.activity.size() <= 60
+          && d.color is string && d.color.size() <= 20
+          && d.sticker is string && d.sticker.size() <= 20
+          && d.pinStyle is string && d.pinStyle.size() <= 20
+          && d.rotation is number && d.rotation >= -3 && d.rotation <= 3
+          && d.reactions.keys().hasOnly(['hearts', 'meToo'])
+          && d.reactions.hearts == 0 && d.reactions.meToo == 0;
+      }
+
+      // Una reacción suma exactamente 1 y no toca nada más.
+      function oneReaction() {
+        let before = resource.data.reactions;
+        let after = request.resource.data.reactions;
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions'])
+          && after.keys().hasOnly(['hearts', 'meToo'])
+          && ((after.hearts == before.hearts + 1 && after.meToo == before.meToo)
+              || (after.meToo == before.meToo + 1 && after.hearts == before.hearts));
+      }
+
+      // Una respuesta se añade al final; no cambia el mensaje, los contadores ni las anteriores.
+      function oneReply() {
+        let before = resource.data.get('replies', []);
+        let after = request.resource.data.get('replies', []);
+        let r = after[after.size() - 1];
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replies'])
+          && after.size() == before.size() + 1
+          && after.size() <= 30
+          && after == before.concat([r])
+          && r.keys().hasOnly(['id', 'author', 'text', 'at'])
+          && r.keys().hasAll(['id', 'author', 'text', 'at'])
+          && r.id is string && r.id.size() <= 40
+          && r.author is string && r.author.size() <= 20
+          && r.text is string && r.text.size() > 0 && r.text.size() <= 90
+          && r.at is number;
+      }
+
+      allow read, delete: if isMine();
+      allow create: if isMine() && validNote(request.resource.data);
+      allow update: if isMine() && (oneReaction() || oneReply());
+    }
+  }
+}

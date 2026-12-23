@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#efe3c8">
+  <meta name="description" content="Una libreta compartida para decir: pensé en ti.">
+  <meta name="robots" content="noindex">
+  <title>Pensé en ti</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Karla:wght@500;700&family=Silkscreen&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app">
+
+    <header class="masthead">
+      <div class="title-block">
+        <h1>Pensé en ti</h1>
+        <p class="counter" aria-live="polite">
+          <span>Hoy: <b id="count-today">0</b></span>
+          <span aria-hidden="true">|</span>
+          <span>Total: <b id="count-total">0</b></span>
+        </p>
+      </div>
+      <nav class="tools" aria-label="Ajustes">
+        <button type="button" class="tool" id="btn-sound"></button>
+        <button type="button" class="tool" id="btn-theme"></button>
+        <button type="button" class="tool" id="btn-export" aria-label="Exportar notas en JSON"></button>
+      </nav>
+    </header>
+    <p class="sync" id="sync-state"></p>
+
+    <main class="layout">
+      <section class="stage" aria-label="Diorama">
+        <div class="atmosphere">
+          <p>Ahora mismo aquí son las <time id="clock">--:--</time> <span class="nowrap">· Pensando en ti</span></p>
+          <button type="button" class="tool" id="btn-weather"></button>
+        </div>
+
+        <figure class="diorama">
+          <span class="tape tape-tl" aria-hidden="true"></span>
+          <span class="tape tape-tr" aria-hidden="true"></span>
+          <div class="screen">
+            <div class="scene-wrap">
+              <canvas id="scene" width="192" height="144" role="img" aria-label="Personaje en pixel art con su perrito y su gallo"></canvas>
+              <button type="button" class="dog-spot" id="btn-dog" aria-label="Acariciar al perrito"></button>
+              <button type="button" class="dog-spot" id="btn-rooster" aria-label="Saludar al gallo"></button>
+              <p class="dog-says" id="dog-says" role="status"></p>
+            </div>
+            <p class="rare-badge" id="rare-badge" hidden>Momento raro <span id="rare-icon"></span></p>
+          </div>
+          <figcaption class="plate">
+            <span class="plate-text" id="activity-name" aria-live="polite">…</span>
+            <button type="button" class="tool" id="btn-next" aria-label="Cambiar de actividad"></button>
+          </figcaption>
+        </figure>
+
+        <button type="button" class="keycap" id="btn-think">
+          <span class="keycap-face"><span id="think-heart"></span> Pensé en ti</span>
+        </button>
+      </section>
+
+      <section class="board" aria-labelledby="board-title">
+        <div class="board-head">
+          <h2 id="board-title">Tablero</h2>
+          <label class="filter">
+            <span>Día</span>
+            <select id="day-filter"></select>
+          </label>
+        </div>
+        <ul class="notes" id="notes"></ul>
+        <div class="empty" id="empty">
+          <p>El corcho está esperando su primera nota.</p>
+          <p class="small">Toca «Pensé en ti» y aparecerá aquí.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Nueva nota -->
+  <dialog id="dlg-note" class="sheet" aria-labelledby="note-title">
+    <form id="note-form" method="dialog">
+      <h2 id="note-title">Pensé en ti</h2>
+      <p class="stamp-time" id="note-time"></p>
+
+      <label class="field" for="note-message">¿Por qué pensaste en mí? <small>(opcional)</small></label>
+      <div class="paper-input" id="paper-input">
+        <textarea id="note-message" maxlength="140" rows="3" placeholder="Vi algo que te iba a gustar…"></textarea>
+        <output id="note-count" for="note-message">0/140</output>
+      </div>
+
+      <fieldset>
+        <legend>Color del post-it</legend>
+        <div class="swatches" id="color-picker"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Sticker</legend>
+        <div class="stickers" id="sticker-picker"></div>
+      </fieldset>
+
+      <div class="actions">
+        <button type="button" class="btn ghost" data-close>No guardar</button>
+        <button type="submit" class="btn solid">Pegar en el tablero</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Ambiente -->
+  <dialog id="dlg-weather" class="sheet" aria-labelledby="weather-title">
+    <h2 id="weather-title">El cielo de la ventana</h2>
+    <fieldset>
+      <legend>Momento del día</legend>
+      <div class="choices" id="time-choices"></div>
+    </fieldset>
+    <fieldset>
+      <legend>Clima</legend>
+      <div class="choices" id="sky-choices"></div>
+    </fieldset>
+    <p class="hint" id="weather-source"></p>
+    <button type="button" class="btn ghost wide" id="btn-real-weather">Usar el clima real de mi ubicación</button>
+    <div class="actions"><button type="button" class="btn solid" data-close>Listo</button></div>
+  </dialog>
+
+  <!-- Confirmar borrado -->
+  <dialog id="dlg-remove" class="sheet" aria-labelledby="remove-title">
+    <h2 id="remove-title">¿Despegar esta nota?</h2>
+    <p class="hint">Se borra del tablero y no se puede recuperar.</p>
+    <div class="actions">
+      <button type="button" class="btn ghost" data-close>Dejarla</button>
+      <button type="button" class="btn solid" id="btn-confirm-remove">Despegar</button>
+    </div>
+  </dialog>
+
+  <p class="toast" id="toast" role="status"></p>
+  <noscript><p class="noscript">Esta libreta necesita JavaScript.</p></noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
